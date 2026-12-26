@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notion Clock Widget - 나른나른</title>
+  <style>
+    /* 노션 기본 폰트(Inter) 로드 */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .widget-container {
+      background-color: #F7F6F3;
+      border: 1px solid #E5E2DC;
+      border-radius: 20px;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      max-width: 480px;
+      width: 92%;
+      user-select: none;
+    }
+
+    .character-box {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .character-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      animation: lazyFloat 3s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    .character-box img:hover {
+      animation: happyBounce 0.6s ease-in-out infinite;
+    }
+
+    @keyframes lazyFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-6px) rotate(4deg);
+      }
+    }
+
+    @keyframes happyBounce {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-10px) scale(1.05);
+      }
+    }
+
+    .time-info-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex-grow: 1;
+    }
+
+    /* 노션 기본 폰트 + 숫자 흔들림 방지 */
+    .time-display {
+      display: flex;
+      align-items: baseline;
+      font-family: 'Inter', sans-serif;
+      font-variant-numeric: tabular-nums;
+      color: #37352F;
+      font-weight: 600;
+      font-size: 2.3rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .ampm {
+      font-size: 0.95rem;
+      margin-left: 6px;
+      color: #7A756E;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .date-display {
+      margin-top: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: #7A756E;
+      letter-spacing: 0.03em;
+      font-weight: 400;
+    }
+
+    @media (max-width: 380px) {
+      .widget-container {
+        padding: 16px 20px;
+        gap: 16px;
+      }
+      .character-box {
+        width: 70px;
+        height: 70px;
+      }
+      .time-display {
+        font-size: 1.85rem;
+      }
+      .date-display {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="widget-container">
+    <div class="character-box">
+      <img id="char-img" src="https://i.ibb.co/L8r2p6D/monkey.png" alt="Monkey Character" onerror="this.src='https://cdn-icons-png.flaticon.com/512/11183/11183307.png'">
+    </div>
+
+    <div class="time-info-box">
+      <div class="time-display">
+        <span id="clock">00:00:00</span>
+        <span id="ampm" class="ampm">AM</span>
+      </div>
+      <div class="date-display" id="date">0000 / 00 / 00 DAY</div>
+    </div>
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      let seconds = now.getSeconds();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      hours = String(hours).padStart(2, '0');
+      minutes = String(minutes).padStart(2, '0');
+      seconds = String(seconds).padStart(2, '0');
+      
+      document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+      document.getElementById('ampm').textContent = ampm;
+
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const date = String(now.getDate()).padStart(2, '0');
+      const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const day = dayNames[now.getDay()];
+
+      document.getElementById('date').textContent = `${year} / ${month} / ${date} ${day}`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>
